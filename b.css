@@ -1,0 +1,346 @@
+:root {
+    --primary-green: #2d5a27;
+    --soft-bg: #f4f7f4;
+    --text-dark: #2c3e2e;
+    --white: #ffffff;
+    --safe-gold: #bfa15f;
+    --accent-blue: #3b82f6;
+
+    /* Dark glass look (made for the night video) */
+    --card-bg: rgba(10, 25, 50, 0.62);
+    --card-text: #e8f1ff;
+    --card-muted: #b6c6e0;
+    --heading: #e8f1ff;
+    --accent: #9fd3ff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #0b2a3a;          /* fallback colour while images load */
+    color: var(--card-text);
+    min-height: 100vh;
+}
+
+/* ================= OCEAN VIDEO BACKGROUND ================= */
+.ocean-bg {
+    position: fixed;
+    inset: 0;                 /* top/right/bottom/left = 0, covers the screen */
+    z-index: -1;              /* behind all content */
+    overflow: hidden;
+    background: #061a2e;      /* fallback colour */
+}
+
+.bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;        /* fills the screen without stretching (crops edges if needed) */
+}
+
+.bg-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,20,40,0.35));
+}
+
+/* ================= LAYOUT ================= */
+.dashboard-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 6rem;
+}
+
+/* Nav & Header */
+.nav-menu {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 10px 18px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);       /* frosted-glass effect */
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+}
+
+.nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.nav-item { text-decoration: none; color: var(--card-text); font-weight: 600; padding: 6px 12px; border-radius: 6px; }
+.nav-item.active { color: var(--accent); background: rgba(255, 255, 255, 0.25); }
+
+.header-section h1 { color: var(--heading); font-size: 2rem; margin-bottom: 0.3rem; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.header-subtext { color: var(--heading); opacity: 0.9; margin-bottom: 1.5rem; text-shadow: 0 1px 6px rgba(0,0,0,0.35); }
+
+/* Interactive Breathing Circle Component */
+.visualizer-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 3rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.visualizer-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.technique-badge {
+    background: rgba(255, 255, 255, 0.3);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.breath-stage-wrapper {
+    position: relative;          /* NEW: lets the ripples be positioned inside it */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 260px;
+    margin: 1rem 0;
+}
+
+.breath-circle-outer {
+    position: relative;          /* NEW: keeps the circle on top of the ripples */
+    z-index: 2;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.1) 70%);
+    border: 4px solid var(--accent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 1s ease-in-out, background-color 0.5s ease;
+}
+
+/* ================= RIPPLES (NEW) ================= */
+.ripples span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    margin: -100px 0 0 -100px;     /* centres the ring */
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    opacity: 0;                    /* invisible until a session is running */
+    pointer-events: none;
+}
+/* Only animate while JS has added the "active" class to the stage */
+.breath-stage-wrapper.active .ripples span {
+    animation: ripple 4.5s ease-out infinite;
+}
+/* Delays make the rings follow each other, like drops on water */
+.breath-stage-wrapper.active .ripples span:nth-child(2) { animation-delay: 1.5s; }
+.breath-stage-wrapper.active .ripples span:nth-child(3) { animation-delay: 3s; }
+
+@keyframes ripple {
+    0%   { transform: scale(1);   opacity: 0.6; }
+    100% { transform: scale(2.3); opacity: 0; }
+}
+
+/* Click ripple: JS creates one of these wherever you click */
+.click-ripple {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+    z-index: 50;
+    animation: clickRipple 1.2s ease-out forwards;
+}
+@keyframes clickRipple {
+    from { transform: scale(1);  opacity: 0.9; }
+    to   { transform: scale(10); opacity: 0; }
+}
+
+/* Dynamic Animation Scaling Classes */
+.breath-circle-outer.inhale {
+    transform: scale(1.35);
+    background: radial-gradient(circle, rgba(191,161,95,0.4) 0%, rgba(255,255,255,0.15) 70%);
+}
+
+.breath-circle-outer.hold {
+    transform: scale(1.35);
+    border-color: var(--safe-gold);
+}
+
+.breath-circle-outer.exhale {
+    transform: scale(1);
+}
+
+.breath-circle-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#breathInstruction {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+#breathTimer {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--card-text);
+}
+
+.control-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;             /* NEW: buttons wrap on small screens */
+    gap: 12px;
+    margin: 1.5rem 0 1rem 0;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 10px 24px;
+    border-radius: 25px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-primary { background: var(--primary-green); color: var(--white); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: rgba(255, 255, 255, 0.85); color: #2c3e2e; }
+.btn-secondary:hover { background: #fff; }
+
+.technique-desc { color: var(--card-muted); max-width: 600px; margin: 0 auto; font-size: 0.95rem; }
+
+/* Library Grid */
+.section-title { color: var(--heading); margin-bottom: 1.2rem; font-size: 1.4rem; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+
+.exercises-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+}
+
+.ex-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    padding: 1.2rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ex-card:hover, .ex-card.active {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+.ex-card h3 { font-size: 1.05rem; color: var(--accent); margin-bottom: 0.4rem; }
+.ex-card p { font-size: 0.85rem; color: var(--card-muted); line-height: 1.3; }
+.ex-pattern { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 0.78rem; color: var(--safe-gold); }
+
+/* NEW: respect people who turn off motion in their device settings */
+@media (prefers-reduced-motion: reduce) {
+    .ripples span, .click-ripple { animation: none; }
+}
+
+/* ================= NEW FEATURES ================= */
+[hidden] { display: none !important; }   /* makes the "hidden" attribute always win */
+
+/* "I feel..." picker */
+.picker-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+.picker-title { color: var(--accent); font-size: 1.15rem; margin-bottom: 0.9rem; }
+.picker-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pick-btn {
+    padding: 9px 18px;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--card-text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.pick-btn:hover, .pick-btn.active { background: rgba(159, 211, 255, 0.35); border-color: var(--accent); }
+.pick-hint { margin-top: 0.8rem; font-size: 0.9rem; color: var(--card-muted); }
+
+/* Session length buttons */
+.length-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 0.5rem; color: var(--card-muted); font-size: 0.9rem; }
+.len-btn {
+    padding: 5px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: var(--card-text);
+    cursor: pointer;
+}
+.len-btn.active { background: rgba(159, 211, 255, 0.35); border-color: var(--accent); font-weight: 700; }
+
+/* Progress */
+.progress-wrap { max-width: 420px; margin: 0 auto 0.5rem; }
+.progress-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+#progressFill { height: 100%; width: 0%; background: var(--accent); transition: width 1s linear; }
+#progressLabel { display: block; margin-top: 6px; font-size: 0.85rem; color: var(--card-muted); }
+
+/* Safety note */
+.safety-note { max-width: 600px; margin: 1rem auto 0; font-size: 0.82rem; color: var(--card-muted); line-height: 1.4; }
+.safety-note a { color: var(--accent); }
+
+/* Ending / reflection panel */
+.end-panel {
+    max-width: 520px;
+    margin: 1.5rem auto 0;
+    padding: 1.2rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.end-panel h3 { color: var(--accent); margin-bottom: 0.4rem; }
+.mood-row { display: flex; justify-content: center; gap: 10px; margin: 0.9rem 0; }
+.mood-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 8px 14px; font-size: 1.6rem;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--card-text);
+    cursor: pointer;
+}
+.mood-btn small { font-size: 0.7rem; }
+.mood-btn.active { border-color: var(--accent); background: rgba(159, 211, 255, 0.3); }
+#reflectNote {
+    width: 100%; padding: 10px; border-radius: 10px; resize: vertical;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--card-text);
+}
+#reflectNote::placeholder { color: var(--card-muted); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.saved-msg { color: var(--accent); font-weight: 600; margin-top: 0.6rem; }

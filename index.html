@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Respiration Pacer | Breathing Exercises</title>
+    <link rel="stylesheet" href="b.css">
+</head>
+<body>
+
+    <!-- Ocean video behind everything. autoplay + muted + loop + playsinline = plays silently by itself. -->
+    <div class="ocean-bg">
+        <video id="bgVideo" class="bg-video" autoplay muted loop playsinline preload="auto" poster="nightfall-poster.jpg">
+            <source src="nightfall.mp4" type="video/mp4">
+        </video>
+        <div class="bg-tint"></div>
+    </div>
+
+    <!-- Ocean wave sound (loops; controlled by the 🔊 button) -->
+    <audio id="waveSound" src="waves.mp3" loop preload="auto"></audio>
+
+    <div class="dashboard-container">   <!-- wrapper: centres the page (closed by the </div> near the bottom) -->
+
+        <header class="header-section">
+            <h1>Respiration Pacer & Breathing Hub</h1>
+            <p class="header-subtext">Vagus nerve activation, panic stabilization, and deep nervous system grounding.</p>
+        </header>
+
+        <!-- NEW: "I feel..." picker. data-feel matches the keys in the "feelings" object in b.js -->
+        <div class="picker-card">
+            <h2 class="picker-title">How are you feeling right now?</h2>
+            <div class="picker-row">
+                <button class="pick-btn" data-feel="panic">😰 Panicking</button>
+                <button class="pick-btn" data-feel="sleep">😴 Can't sleep</button>
+                <button class="pick-btn" data-feel="focus">🎯 Need focus</button>
+                <button class="pick-btn" data-feel="energy">⚡ Low energy</button>
+            </div>
+            <p id="pickHint" class="pick-hint">Pick one and a technique is chosen for you, or browse the catalog below.</p>
+        </div>
+
+        <!-- Main Interactive Visualizer Deck -->
+        <div class="visualizer-card">
+            <div class="visualizer-header">
+                <h2 id="activeExerciseTitle">4-7-8 Relaxing Breath</h2>
+                <span class="technique-badge" id="activeBadge">Sleep & Calm</span>
+            </div>
+
+            <!-- NEW: session length choice -->
+            <div class="length-row">
+                <span>Session length:</span>
+                <button class="len-btn" data-min="1">1 min</button>
+                <button class="len-btn active" data-min="3">3 min</button>
+                <button class="len-btn" data-min="5">5 min</button>
+            </div>
+
+            <div class="breath-stage-wrapper" id="breathStage">
+                <div class="ripples"><span></span><span></span><span></span></div>
+                <div class="breath-circle-outer" id="breathCircle">
+                    <div class="breath-circle-inner">
+                        <span id="breathInstruction">Tap Start</span>
+                        <span id="breathTimer"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW: progress bar + "Round 2 of 6 · 2:10 left" -->
+            <div class="progress-wrap">
+                <div class="progress-bar"><div id="progressFill"></div></div>
+                <span id="progressLabel"></span>
+            </div>
+
+            <div class="control-actions">
+                <button id="startBreathBtn" class="btn-primary">▶ Start Session</button>
+                <button id="resetBreathBtn" class="btn-secondary">↺ Reset</button>
+                <button id="soundBtn" class="btn-secondary">🔊 Waves On</button>
+                <button id="cueBtn" class="btn-secondary">🔔 Cues On</button>
+            </div>
+
+            <p id="exerciseDescription" class="technique-desc"></p>
+
+            <!-- NEW: safety note -->
+            <p class="safety-note">
+                🌿 If you feel lightheaded, stop and breathe normally. This is a relaxation aid, not medical advice.
+                If you are in crisis, you can find a helpline near you at <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.
+            </p>
+
+            <!-- NEW: ending + optional reflection (hidden until a session finishes) -->
+            <div id="endPanel" class="end-panel" hidden>
+                <h3>Well done 🌊
+                    YOU DID GREAT 🎉</h3>
+                <p>You completed your session. How do you feel now? <em>(optional)</em></p>
+                <div id="reflectFields">
+                    <div class="mood-row">
+                        <button class="mood-btn" data-mood="1">😟<small>Low</small></button>
+                        <button class="mood-btn" data-mood="2">😐<small>Okay</small></button>
+                        <button class="mood-btn" data-mood="3">🙂<small>Good</small></button>
+                        <button class="mood-btn" data-mood="4">😊<small>Great</small></button>
+                    </div>
+                    <textarea id="reflectNote" rows="2" maxlength="300" placeholder="Anything you'd like to note? (optional)"></textarea>
+                    <div class="control-actions">
+                        <button id="saveReflectBtn" class="btn-primary" disabled>Save reflection</button>
+                        <button id="skipReflectBtn" class="btn-secondary">Skip</button>
+                    </div>
+                </div>
+                <p id="savedMsg" class="saved-msg" hidden>Saved ✓ Stored for your Mood Tracker.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Breathing Exercise Catalog</h2>
+        <div class="exercises-grid" id="exerciseGrid"></div>
+    </div>
+
+    <script src="b.js"></script>
+</body>
+</html>
